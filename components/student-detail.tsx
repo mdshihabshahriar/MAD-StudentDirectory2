@@ -1,6 +1,6 @@
 // components/student-detail.tsx
 
-import { Alert, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { Alert, Linking, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { useStudents } from "../context/students-context";
 import { Student } from "../data/students";
 import { api } from "../services/api";
@@ -48,7 +48,15 @@ export default function StudentDetail({ student }: StudentDetailProps) {
             {/* Header row: name + department */}
             <Text style={styles.name}>{student.name}</Text>
             <Text style={styles.department}>{student.department}</Text>
-            {student.location ? <Text style={styles.location}>📍 {student.location}</Text> : null} 
+            {student.location ? <Text style={styles.location}>📍 {student.location}</Text> : null}
+            {typeof student.latitude === "number" && typeof student.longitude === "number" && (
+                <Pressable
+                    style={styles.mapsButton}
+                    onPress={() => Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${student.latitude},${student.longitude}`)}
+                >
+                    <Text style={styles.mapsButtonText}>Open in Maps</Text>
+                </Pressable>
+            )}
             <Text style={styles.idBadge}>ID: {student.studentId}</Text>
 
             <View style={styles.divider} />
@@ -114,7 +122,9 @@ const styles = StyleSheet.create({
         backgroundColor: "#F1F5F9",
         marginBottom: 14,
     },
-    location: { fontSize: 13, color: "#64748B", marginTop: 4 }, 
+    location: { fontSize: 13, color: "#64748B", marginTop: 4 },
+    mapsButton: { alignSelf: "flex-start", backgroundColor: "#E1F5EE", paddingHorizontal: 12, paddingVertical: 7, borderRadius: 8, marginTop: 8, marginBottom: 10 },
+    mapsButtonText: { color: "#0D9488", fontSize: 12, fontWeight: "700" },
     sectionLabel: {
         fontSize: 11,
         fontWeight: "700",

@@ -9,6 +9,8 @@ interface StudentsContextValue {
     dispatch: React.Dispatch<StudentsAction>;
     isLoading: boolean;
     error: string | null;
+    scannedStudentId: string | null;
+    setScannedStudentId: (studentId: string | null) => void;
 }
 
 const StudentsContext = createContext<StudentsContextValue | null>(null);
@@ -22,6 +24,7 @@ export function StudentsProvider({ children }: StudentsProviderProps) {
     const [students, dispatch] = useReducer(studentsReducer, []);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const [scannedStudentId, setScannedStudentId] = useState<string | null>(null);
 
     // Load the student list from the server on mount
     useEffect(() => {
@@ -36,7 +39,7 @@ export function StudentsProvider({ children }: StudentsProviderProps) {
             .finally(() => setIsLoading(false));
     }, []); // [] — run once on mount only
 
-    return <StudentsContext.Provider value={{ students, dispatch, isLoading, error }}>{children}</StudentsContext.Provider>;
+    return <StudentsContext.Provider value={{ students, dispatch, isLoading, error, scannedStudentId, setScannedStudentId }}>{children}</StudentsContext.Provider>;
 }
 
 export function useStudents(): StudentsContextValue {

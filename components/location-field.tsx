@@ -12,15 +12,16 @@ import { showAlert } from "../services/alert";
 
   
 
-interface LocationFieldProps { 
+export interface StudentLocation {
+    label: string;
+    latitude: number;
+    longitude: number;
+}
 
-    value: string; // e.g. "Dhaka, Bangladesh" (empty until detected) 
-
-    onChange: (location: string) => void; 
-
-} 
-
-  
+interface LocationFieldProps {
+    value: string;
+    onChange: (location: StudentLocation) => void;
+}
 
 export default function LocationField({ value, onChange }: LocationFieldProps) { 
 
@@ -92,7 +93,7 @@ export default function LocationField({ value, onChange }: LocationFieldProps) {
 
             } 
 
-            onChange(label); 
+            onChange({ label, latitude, longitude }); 
 
         } catch { 
 

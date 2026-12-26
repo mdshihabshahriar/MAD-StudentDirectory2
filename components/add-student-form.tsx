@@ -9,10 +9,9 @@ import { showAlert } from "../services/alert";
 import { Student } from "../data/students";
 import FormField from "./form-field";
 import PhotoCapture from "./photo-capture"; 
-import LocationField from "./location-field"; 
+import LocationField, { StudentLocation } from "./location-field"; 
 
-// Shape of the form's own state — note skillsText is a single
-// string here; it gets split into an array only on submit.
+
 interface FormData {
     name: string;
     studentId: string;
@@ -64,8 +63,9 @@ function validateForm(data: FormData): FormErrors {
 
 export default function AddStudentForm() {
     // Week 5: the form dispatches to the global context directly
-    const { dispatch } = useStudents();
-    const [location, setLocation] = useState(""); 
+    const { dispatch, scannedStudentId, setScannedStudentId } = useStudents();
+    const [location, setLocation] = useState<StudentLocation | null>(null);
+
 
     // Combined state — all 5 text fields live together
     const [formData, setFormData] = useState<FormData>({
@@ -94,6 +94,13 @@ export default function AddStudentForm() {
     const updateField = (field: keyof FormData, value: string) => {
         setFormData((prev) => ({ ...prev, [field]: value }));
     };
+
+    useEffect(() => {
+        if (scannedStudentId) {
+            updateField("studentId", scannedStudentId);
+            setScannedStudentId(null);
+        }
+    }, [scannedStudentId]);
 
     const markTouched = (field: keyof FormData) => {
         setTouched((prev) => ({ ...prev, [field]: true }));
@@ -151,7 +158,9 @@ export default function AddStudentForm() {
                 .map((s) => s.trim())
                 .filter((s) => s.length > 0),
             avatarUrl: photo ?? undefined,
-            location: location || undefined, 
+            location: location?.label,
+            latitude: location?.latitude,
+            longitude: location?.longitude,
         })
             .then(({ data }) => {
                 if (cancelled) return;
@@ -197,6 +206,9 @@ export default function AddStudentForm() {
                 autoCapitalize="none"
                 error={getFieldError("studentId")}
             />
+            <Pressable style={styles.scanButton} onPress={() => router.push("/scan-id" as never)}>
+                <Text style={styles.scanButtonText}>Scan Student ID</Text>
+            </Pressable>
 
             <FormField
                 label="Department"
@@ -207,7 +219,7 @@ export default function AddStudentForm() {
                 error={getFieldError("department")}
             />
 
-            <LocationField value={location} onChange={setLocation} /> 
+            <LocationField value={location?.label ?? ""} onChange={setLocation} /> 
 
             <FormField
                 label="Bio"
@@ -239,6 +251,8 @@ const styles = StyleSheet.create({
     container: { flex: 1, backgroundColor: "#FFFFFF", padding: 20 },
     heading: { fontSize: 20, fontWeight: "800", color: "#0D1F4E", marginBottom: 4 },
     subheading: { fontSize: 13, color: "#64748B", marginBottom: 24, lineHeight: 19 },
+    scanButton: { alignSelf: "flex-start", backgroundColor: "#E1F5EE", paddingHorizontal: 14, paddingVertical: 9, borderRadius: 9, marginTop: -8, marginBottom: 18 },
+    scanButtonText: { color: "#0D9488", fontSize: 13, fontWeight: "700" },
     button: {
         backgroundColor: "#0D9488",
         borderRadius: 12,
